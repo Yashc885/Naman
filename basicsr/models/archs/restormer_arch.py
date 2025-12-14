@@ -1,6 +1,4 @@
-## Restormer: Efficient Transformer for High-Resolution Image Restoration
-## Syed Waqas Zamir, Aditya Arora, Salman Khan, Munawar Hayat, Fahad Shahbaz Khan, and Ming-Hsuan Yang
-## https://arxiv.org/abs/2111.09881
+
 
 
 import torch
@@ -10,11 +8,6 @@ from pdb import set_trace as stx
 import numbers
 
 from einops import rearrange
-
-
-
-##########################################################################
-## Layer Norm
 
 def to_3d(x):
     return rearrange(x, 'b c h w -> b (h w) c')
@@ -69,10 +62,6 @@ class LayerNorm(nn.Module):
         h, w = x.shape[-2:]
         return to_4d(self.body(to_3d(x)), h, w)
 
-
-
-##########################################################################
-## Gated-Dconv Feed-Forward Network (GDFN)
 class FeedForward(nn.Module):
     def __init__(self, dim, ffn_expansion_factor, bias):
         super(FeedForward, self).__init__()
@@ -92,10 +81,6 @@ class FeedForward(nn.Module):
         x = self.project_out(x)
         return x
 
-
-
-##########################################################################
-## Multi-DConv Head Transposed Self-Attention (MDTA)
 class Attention(nn.Module):
     def __init__(self, dim, num_heads, bias):
         super(Attention, self).__init__()
@@ -133,7 +118,6 @@ class Attention(nn.Module):
 
 
 
-##########################################################################
 class TransformerBlock(nn.Module):
     def __init__(self, dim, num_heads, ffn_expansion_factor, bias, LayerNorm_type):
         super(TransformerBlock, self).__init__()
@@ -150,9 +134,6 @@ class TransformerBlock(nn.Module):
         return x
 
 
-
-##########################################################################
-## Overlapped image patch embedding with 3x3 Conv
 class OverlapPatchEmbed(nn.Module):
     def __init__(self, in_c=3, embed_dim=48, bias=False):
         super(OverlapPatchEmbed, self).__init__()
@@ -164,10 +145,6 @@ class OverlapPatchEmbed(nn.Module):
 
         return x
 
-
-
-##########################################################################
-## Resizing modules
 class Downsample(nn.Module):
     def __init__(self, n_feat):
         super(Downsample, self).__init__()
@@ -188,8 +165,6 @@ class Upsample(nn.Module):
     def forward(self, x):
         return self.body(x)
 
-##########################################################################
-##---------- Restormer -----------------------
 class Restormer(nn.Module):
     def __init__(self, 
         inp_channels=3, 
@@ -272,11 +247,9 @@ class Restormer(nn.Module):
         
         out_dec_level1 = self.refinement(out_dec_level1)
 
-        #### For Dual-Pixel Defocus Deblurring Task ####
         if self.dual_pixel_task:
             out_dec_level1 = out_dec_level1 + self.skip_conv(inp_enc_level1)
             out_dec_level1 = self.output(out_dec_level1)
-        ###########################
         else:
             out_dec_level1 = self.output(out_dec_level1) + inp_img
 

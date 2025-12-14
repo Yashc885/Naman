@@ -1,6 +1,4 @@
-## Restormer: Efficient Transformer for High-Resolution Image Restoration
-## Syed Waqas Zamir, Aditya Arora, Salman Khan, Munawar Hayat, Fahad Shahbaz Khan, and Ming-Hsuan Yang
-## https://arxiv.org/abs/2111.09881
+
 
 import os
 import numpy as np
@@ -13,7 +11,6 @@ from tqdm import tqdm
 import concurrent.futures
 
 def image_align(deblurred, gt):
-  # this function is based on kohler evaluation code
   z = deblurred
   c = np.ones_like(z)
   x = gt
